@@ -1,0 +1,549 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+<meta charset="UTF-8" /> 
+     <title>villa navideña BKIJ</title>
+     <style>
+        /*Da estilo al documento*/
+          body {
+              margin: 0;
+              overflow: hidden;
+          }
+          #boton {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 40px;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.90);
+           /* Texto */
+        color: white;
+        font-size: 40px;
+          }
+          #activ {
+            color: rgb(122, 4, 4);
+          }
+     </style>
+</head>
+<body>
+  <!--Boton para activar el pointerlock-->
+  <div id="boton">
+    Para comenzar da clic en + para activar <p id="activ">(  )</p>Mira al rededor usando el mouse, pulsa Esc para parar
+  </div>
+    <!--Representa el contenido de un documento HTML-->
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+
+ <script type="importmap">
+    {
+      "imports": {
+        "three": "./js/three.module.js",
+        "three/PointerLockControls": "./js/PointerLockControls.js",
+        "three/interactive": "./js/three.interactive.js"
+      }
+    }
+  </script>
+
+    <!-- Aquí va todo el código de three.js -->
+    <script type="module">
+      // 📚  Librerías importadas 
+      import * as THREE from 'three';
+        import { InteractionManager } from 'three/interactive';
+        import { TWEEN } from './js/tween.module.min.js';
+        import { PointerLockControls } from 'three/PointerLockControls'; 
+    
+
+        import pesebreGroup from "./props/pesebre.js";
+        import muñecosGroup from "./props/muñecos_pesebre.js";
+        import caminoGroup from "./props/camino.js";
+        import arbolesGroup from "./props/arboles.js";
+        import pinosGroup from "./props/pinos.js";
+        import casasGroup from "./props/casas.js";
+        import poncheGroup from "./props/puesto_ponche.js";
+        import tamalesGroup from "./props/puesto_tamales.js";
+        import buñueloGroup from "./props/puesto_buñuelo.js";
+        import lucesGroup, { animarLuces } from "./props/luces.js";
+        import bancaGroup from "./props/bancas.js";
+        import entradaGroup from "./props/entrada.js";
+        import floresGroup from "./props/nochebuena.js";
+        import personaGroup from "./props/persona.js";
+        import regaloGroup from "./props/regalos.js";
+        import farosGroup from "./props/faros.js";
+        import neblinaGroup, { animarNeblina } from "./props/neblina.js";
+        import bocinaGroup from "./props/bocina.js";
+        import boteGroup from "./props/botes_basura.js";
+        import letreroGroup from "./props/letrero.js";
+        import nieveGroup, { animarNieve } from "./props/nieve.js";
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+        var renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('myCanvas'),
+        antialias: true,
+      });
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(0x0B1A36);
+
+       // 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+      var scene = new THREE.Scene();
+
+         //🎥🎥 Agregar una cámara de perspectiva
+  
+           // Configuración de cámara y escenario //
+
+        var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, .1, 1000);
+        camera.position.set(0, 0, 0);
+
+        // Agregar el pointlock //
+        var controls = new PointerLockControls( camera, renderer.domElement );
+        document.getElementById('activ').onclick=()=>{
+          controls.lock()
+        }
+        controls.addEventListener( 'lock', function () {
+          boton.style.display = 'none';
+        } );
+        controls.addEventListener( 'unlock', function () {
+          boton.style.display = '';
+        } );
+
+        ////////////// Añadir interactionManager //
+        var interactionManager = new InteractionManager(
+          renderer,
+          camera,
+          renderer.domElement
+        );
+
+        
+      
+      //Settings de la cámara
+      camera.position.set(0, 4, 40);
+
+      //GridHelper
+      const gridHelper = new THREE.GridHelper(50,50);
+      const axesHelper = new THREE.AxesHelper(50);
+     // scene.add (gridHelper);
+     // scene.add (axesHelper);
+  
+/// LUCES
+// Luz ambiental
+var luzAmbiental = new THREE.AmbientLight(0xFFFFFF,0.45);
+scene.add(luzAmbiental);
+// Luz principal
+var luzPrincipal = new THREE.DirectionalLight(0xFFF1D6,0.8);
+luzPrincipal.position.set(20, 30, 20);
+scene.add(luzPrincipal);
+
+// ILUMINACIÓN DEL PESEBRE
+// Luz cálida dentro del pesebre
+var luzPesebre = new THREE.PointLight(0xFFD27A, 1.2, 15);
+luzPesebre.position.set(0, 3, -26);
+scene.add(luzPesebre);
+// Luz cálida izquierda
+var luzPesebre1 = new THREE.PointLight(0xFFD27A, 0.6, 8);
+luzPesebre1.position.set(-4, 3, -24);
+scene.add(luzPesebre1);
+// Luz cálida derecha
+var luzPesebre2 = new THREE.PointLight(0xFFD27A, 0.6, 8);
+luzPesebre2.position.set(4, 3, -24);
+scene.add(luzPesebre2);
+
+
+// LUCES DE COLORES DE LOS FAROLES
+var luzColor1 = new THREE.PointLight(0xFF3030, 5, 8);
+luzColor1.position.set(-34, 3.8, 34);
+scene.add(luzColor1);
+
+var luzColor2 = new THREE.PointLight(0xFF69B4, 5, 8);
+luzColor2.position.set(34, 3.8, 34);
+scene.add(luzColor2);
+
+var luzColor3 = new THREE.PointLight(0x3498DB, 5, 8);
+luzColor3.position.set(-34, 3.8, -34);
+scene.add(luzColor3);
+
+var luzColor4 = new THREE.PointLight(0x39D353, 5, 8);
+luzColor4.position.set(34, 3.8, -34);
+scene.add(luzColor4);
+
+// LUCES CÁLIDAS - FAROLES DEL CENTRO
+var luzCentro1 = new THREE.PointLight(0xFFD27A, 2, 7);
+luzCentro1.position.set(-5, 3, 10);
+scene.add(luzCentro1);
+
+var luzCentro2 = new THREE.PointLight(0xFFD27A, 2, 7);
+luzCentro2.position.set(5, 3, 10);
+scene.add(luzCentro2);
+
+var luzCentro3 = new THREE.PointLight(0xFFD27A, 2, 7);
+luzCentro3.position.set(-5, 3, -5);
+scene.add(luzCentro3);
+
+var luzCentro4 = new THREE.PointLight(0xFFD27A, 2, 7);
+luzCentro4.position.set(5, 3, -5);
+scene.add(luzCentro4);
+
+// ILUMINACIÓN DE LOS FOCOS CASA 1
+var brilloCasa1a = new THREE.PointLight(0xFF0000, 0.8, 3);
+brilloCasa1a.position.set(-19, 5.5, -5.5);
+scene.add(brilloCasa1a);
+
+var brilloCasa1b = new THREE.PointLight(0xFFFF00, 0.8, 3);
+brilloCasa1b.position.set(-17, 5.5, -5.5);
+scene.add(brilloCasa1b);
+
+var brilloCasa1c = new THREE.PointLight(0x00FF22, 0.8, 3);
+brilloCasa1c.position.set(-15, 5.5, -5.5);
+scene.add(brilloCasa1c);
+
+var brilloCasa1d = new THREE.PointLight(0x0066FF, 0.8, 3);
+brilloCasa1d.position.set(-13, 5.5, -5.5);
+scene.add(brilloCasa1d);
+
+var brilloCasa1e = new THREE.PointLight(0xFF0000, 0.8, 3);
+brilloCasa1e.position.set(-11, 5.5, -5.5);
+scene.add(brilloCasa1e);
+
+// ILUMINACIÓN DE LOS FOCOS CASA 2
+var brilloCasa2a = new THREE.PointLight(0x00FF22, 0.8, 3);
+brilloCasa2a.position.set(10, 4.5, -8);
+scene.add(brilloCasa2a);
+
+var brilloCasa2b = new THREE.PointLight(0xFFFF00, 0.8, 3);
+brilloCasa2b.position.set(11.5, 4.5, -8);
+scene.add(brilloCasa2b);
+
+var brilloCasa2c = new THREE.PointLight(0xFF0000, 0.8, 3);
+brilloCasa2c.position.set(13, 4.5, -8);
+scene.add(brilloCasa2c);
+
+var brilloCasa2d = new THREE.PointLight(0x0066FF, 0.8, 3);
+brilloCasa2d.position.set(14.5, 4.5, -8);
+scene.add(brilloCasa2d);
+
+var brilloCasa2e = new THREE.PointLight(0x00FF22, 0.8, 3);
+brilloCasa2e.position.set(16, 4.5, -8);
+scene.add(brilloCasa2e);
+     
+
+// PISO 
+var geometriaPiso = new THREE.BoxGeometry(80, 1, 80);
+var texturaPiso = new THREE.TextureLoader().load("./textura/piso.jpeg");
+var materialPiso = new THREE.MeshStandardMaterial({
+    map: texturaPiso,
+    roughness: 0.8,
+    side: THREE.DoubleSide
+});
+var piso = new THREE.Mesh(geometriaPiso,materialPiso);
+piso.position.set(0, -0.5, 0);
+scene.add(piso); 
+
+// INICIO DE VILLA
+// PESEBRE
+const PESEBRE = pesebreGroup(0, 0, 0);
+scene.add(PESEBRE);
+
+//MUÑECOS
+const NACIMIENTO = muñecosGroup(0, 0, 0);
+
+scene.add(NACIMIENTO);
+
+//CAMINO
+const CAMINO= caminoGroup(0, 0, 0);
+scene.add(CAMINO);
+
+//ARBOLES 
+const ARBOLES= arbolesGroup(0, 0, 0);
+scene.add(ARBOLES);
+
+//PINOS
+const PINOS = pinosGroup(0, 0, 0);
+scene.add(PINOS);
+
+//CASAS
+const CASAS = casasGroup(0, 0, 0);
+scene.add(CASAS);
+
+//PUESTO PONCHE
+const PONCHE = poncheGroup(0, 0, 0);
+scene.add(PONCHE);
+
+//PUESTO TAMALES
+const TAMALES = tamalesGroup(0, 0, 0);
+scene.add(TAMALES);
+
+//PUESTO BUÑUELO
+const BUÑUELO = buñueloGroup(0, 0, 0);
+scene.add(BUÑUELO);
+
+//LUCES
+const LUCES = lucesGroup(0, 0, 0);
+scene.add(LUCES);
+
+//BANCA
+const BANCAS = bancaGroup(0, 0, 0);
+scene.add(BANCAS);
+
+//ENTRADA
+const ENTRADA = entradaGroup(0, 0, 0);
+scene.add(ENTRADA);
+
+//NOCHEBUENA
+const FLORES = floresGroup(0, 0, 0);
+scene.add(FLORES);
+
+// PERSONAS DE LA VILLA
+
+// PERSONA 1 
+var PERSONA1 = personaGroup(0, 0, 0, 0xE91E63);
+PERSONA1.position.set(-8, 0, -20);
+PERSONA1.scale.set(1, 1, 1);
+PERSONA1.rotation.y = Math.PI / 2;
+scene.add(PERSONA1);
+
+// PERSONA 2 
+var PERSONA2 = personaGroup(0, 0, 0, 0x1976D2);
+PERSONA2.position.set(8, 0, -20);
+PERSONA2.scale.set(0.9, 0.9, 0.9);
+PERSONA2.rotation.y = -Math.PI / 2;
+scene.add(PERSONA2);
+
+// PERSONA 3 
+var PERSONA3 = personaGroup(0, 0, 0, 0x43A047);
+PERSONA3.position.set(-13, 0, -15);
+PERSONA3.scale.set(0.85, 0.85, 0.85);
+PERSONA3.rotation.y = Math.PI / 2;
+scene.add(PERSONA3);
+
+// PERSONA 4 
+var PERSONA4 = personaGroup(0, 0, 0, 0x9C27B0);
+PERSONA4.position.set(13, 0, -15);
+PERSONA4.scale.set(0.95, 0.95, 0.95);
+PERSONA4.rotation.y = -Math.PI / 2;
+scene.add(PERSONA4);
+
+// PERSONA 5 
+var PERSONA5 = personaGroup(0, 0, 0, 0xFF9800);
+PERSONA5.position.set(-20, 0, 8);
+PERSONA5.scale.set(0.9, 0.9, 0.9);
+PERSONA5.rotation.y = Math.PI;
+scene.add(PERSONA5);
+
+// PERSONA 6 
+var PERSONA6 = personaGroup(0, 0, 0, 0x03A9F4);
+PERSONA6.position.set(-19, 0, 7);
+PERSONA6.scale.set(0.8, 0.8, 0.8);
+PERSONA6.rotation.y = Math.PI / 2;
+scene.add(PERSONA6);
+
+// PERSONA 7 
+var PERSONA7 = personaGroup(0, 0, 0, 0xE91E63);
+PERSONA7.position.set(22, 0, 5);
+PERSONA7.scale.set(1, 1, 1);
+PERSONA7.rotation.y = -Math.PI / 2;
+scene.add(PERSONA7);
+
+// PERSONA 8 
+var PERSONA8 = personaGroup(0, 0, 0, 0x4CAF50);
+PERSONA8.position.set(26, 0, 8);
+PERSONA8.scale.set(0.85, 0.85, 0.85);
+PERSONA8.rotation.y = Math.PI;
+scene.add(PERSONA8);
+
+// PERSONA 9 
+var PERSONA9 = personaGroup(0, 0, 0, 0x1976D2);
+PERSONA9.position.set(-5, 0, 18);
+PERSONA9.scale.set(0.9, 0.9, 0.9);
+PERSONA9.rotation.y = 0;
+scene.add(PERSONA9);
+
+// PERSONA 10 
+var PERSONA10 = personaGroup(0, 0, 0, 0xFF5722);
+PERSONA10.position.set(7, 0, 18);
+PERSONA10.scale.set(1, 1, 1);
+PERSONA10.rotation.y = Math.PI;
+scene.add(PERSONA10);
+
+
+// PERSONA 11
+var PERSONA11 = personaGroup(0, 0, 0, 0xE91E63);
+PERSONA11.position.set(-25, 0, 20);
+PERSONA11.scale.set(0.8, 0.8, 0.8);
+PERSONA11.rotation.y = Math.PI;
+scene.add(PERSONA11);
+
+// PERSONA 12 
+var PERSONA12 = personaGroup(0, 0, 0, 0x1976D2);
+PERSONA12.position.set(24, 0, 20);
+PERSONA12.scale.set(1, 1, 1);
+PERSONA12.rotation.y = 0;
+scene.add(PERSONA12);
+
+
+
+//REGALOS
+const REGALO = regaloGroup(0, 0, 0);
+scene.add(REGALO);
+
+//FAROS
+const FAROS = farosGroup(0, 0, 0);
+scene.add(FAROS);
+
+//NEBLINA
+const NEBLINA = neblinaGroup(0, 0, 0);
+scene.add(NEBLINA);
+
+//BOCINA
+const BOCINA = bocinaGroup(0, 0, 0);
+scene.add(BOCINA);
+
+//BOTE
+const BOTE = boteGroup(0, 0, 0);
+scene.add(BOTE);
+
+//LETRERO
+const LETRERO = letreroGroup(0, 0, 0);
+scene.add(LETRERO);
+
+//NIEVE 
+const NIEVE = nieveGroup(0, 0, 0);
+scene.add(NIEVE);
+    
+
+ // MATERIALES
+var materialVerdeCorona = new THREE.MeshPhongMaterial({color: 0x176B36});
+var materialRojoCorona = new THREE.MeshPhongMaterial({color: 0xC62828});
+var materialDoradoCorona = new THREE.MeshPhongMaterial({color: 0xD6A52A});
+
+// FUNCION PARA CREAR LAS CORONAS
+function crearCoronaPointer(posX, posZ, mirarX, mirarZ, altura) {
+
+    var coronaGroup = new THREE.Group();
+
+    // ARO VERDE
+    var aroCorona = new THREE.Mesh(
+        new THREE.TorusGeometry(1.5, 0.5, 10, 25),
+        materialVerdeCorona
+    );
+    coronaGroup.add(aroCorona);
+
+    // ADORNOS ROJOS
+    var adornoRojo1 = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 8, 8),
+        materialRojoCorona
+    );
+    adornoRojo1.position.set(-0.65, 0.75, 0);
+    coronaGroup.add(adornoRojo1);
+
+    var adornoRojo2 = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 8, 8),
+        materialRojoCorona
+    );
+    adornoRojo2.position.set(0.65, 0.75, 0);
+    coronaGroup.add(adornoRojo2);
+
+    // ADORNO DORADO
+    var adornoDorado = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 8, 8),
+        materialDoradoCorona
+    );
+    adornoDorado.position.set(0, -0.85, 0);
+    coronaGroup.add(adornoDorado);
+
+
+    // POSICION DE LA CORONA
+    coronaGroup.position.set(posX, 8, posZ);
+    scene.add(coronaGroup);
+
+    // TAMAÑO DE LA CORONA
+    coronaGroup.scale.set(0.5, 0.5, 0.5);
+
+    // INTERACCION
+    interactionManager.add(aroCorona);
+
+    aroCorona.addEventListener('click', function() {
+
+        // MOVIMIENTO DE CAMARA
+        new TWEEN.Tween(camera.position)
+        .to({
+            x: posX,
+            y: altura,
+            z: posZ
+        }, 4000)
+        .easing(TWEEN.Easing.Quadratic.InOut)
+        .start();
+
+        // DIRECCION DE MIRADA
+        var direccion = new THREE.Vector3(mirarX, 4, mirarZ);
+
+        new TWEEN.Tween(controls.getObject().rotation)
+        .to({
+            x: 0,
+           y: Math.atan2(
+    -(direccion.x - posX),
+    -(direccion.z - posZ)
+),
+            z: 0
+        }, 4000)
+        .easing(TWEEN.Easing.Quadratic.InOut)
+        .start();
+
+    });
+
+}
+
+// PUNTO 1: ENTRADA
+crearCoronaPointer(0, 34, 0, 0, 18);
+
+// PUNTO 2: CASAS Y ARBOLES
+crearCoronaPointer(-20, -5, -14, -8,18);
+
+// PUNTO 3: PUESTOS
+crearCoronaPointer(27, 15, 27, 27,4);
+
+// PUNTO 4: ZONA DE CONVIVENCIA
+crearCoronaPointer(15, 5, 0, 5,4);
+
+// PUNTO 5: NACIMIENTO
+crearCoronaPointer(0, -19, 0, -20,4);
+
+
+
+// CRUZ CENTRAL QUE SIRVE DE GUIA
+        var geometryx = new THREE.BoxGeometry(.0075, .05, .075);
+        var materialx = new THREE.MeshNormalMaterial({side:THREE.DoubleSide});
+        var meshx = new THREE.Mesh(geometryx, materialx);
+        meshx.position.set(0,0,-1);
+        var geometryx2 = new THREE.BoxGeometry(.05, .0075, .075);
+        var meshx2 = new THREE.Mesh(geometryx2, materialx);
+        meshx2.position.set(0,0,-1);
+        scene.add( camera );
+        camera.add( meshx, meshx2 );
+
+
+      //🎰🎰Rendering y animación
+      requestAnimationFrame(render);
+      function render() {
+
+    TWEEN.update();
+    interactionManager.update();
+
+    animarLuces(LUCES);
+    animarNeblina(NEBLINA);
+    animarNieve(NIEVE);
+
+    renderer.render(scene, camera);
+
+    requestAnimationFrame(render);
+}
+</script>
+</body>
+</html>
